@@ -1,41 +1,45 @@
 from collections import deque
 def solution(places):
-    answer = []
-    for room in range(len(places)):
-        class_room = places[room]
-        next_room_flag = False
-        for H in range(5):
-            for W in range(5):
-                if places[room][H][W] == 'P':
-                    start = (H, W)
-                    dist = [[-1] * 5 for _ in range(5)]
-                    dist[start[0]][start[1]] = 0
-                    q = deque([start])
-                    while q:
-                        r, c = q.popleft()
-                        if dist[r][c] == 2:
-                            continue
-                        for dr, dc in ((-1, 0), (1, 0), (0, 1), (0, -1)):
-                            nr = r + dr
-                            nc = c + dc
-                            if 0 <= nr < 5 and 0 <= nc < 5 and dist[nr][nc] == -1 and class_room[nr][nc] == 'O':
-                                dist[nr][nc] = dist[r][c] + 1
-                                q.append((nr, nc))
-                            if 0 <= nr < 5 and 0 <= nc < 5 and dist[nr][nc] == -1 and class_room[nr][nc] == 'P':
-                                dist[nr][nc] = dist[r][c] + 1
-                                q.append((nr, nc))
-                    for r in range(5):
-                        for c in range(5):
-                            if not (r, c) == start and class_room[r][c] == 'P' and 0 < dist[r][c] < 3:
-                                answer.append(0)
-                                next_room_flag = True
-                                break
-                        if next_room_flag == True:
-                            break
-                    if next_room_flag == True:
-                        break
-            if next_room_flag == True:
-                break
-        if next_room_flag == False:
-            answer.append(1)
+    answer = [1] * len(places)
+    idx = -1
+    for room in places:
+        idx += 1
+        H, W = 5, 5
+        costs = [[-1] * W for _ in range(H)]      # 각 P에서 가장 가까운 P와의 거리를 저장
+        for i in range(H):
+            for j in range(W):
+                if room[i][j] == 'P':
+                    # 가장 가까운 P까지 dfs 진행
+                    visited = [[False] * W for _ in range(H)]
+                    visited[i][j] = True
+                    candidates = []
+                    def dfs(r, c, n):
+                        if room[r][c] == 'P' and n != 0:
+                            candidates.append(n)
+                            return
+                        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                            nr, nc = r + dr, c + dc
+                            if 0 <= nr < H and 0 <= nc < W and visited[nr][nc] == False:
+                                visited[nr][nc] = True
+                                if room[nr][nc] == 'O':
+                                    dfs(nr, nc, n + 1)
+                                    visited[nr][nc] = False
+                                elif room[nr][nc] == 'P':
+                                    dfs(nr, nc, n + 1)
+                                    visited[nr][nc] = False
+                                elif room[nr][nc] == 'X':
+                                    dfs(nr, nc, n + 2)
+                                    visited[nr][nc] = False
+                    dfs(i, j, 0)
+                    if candidates:
+                        costs[i][j] = min(candidates)
+                    else:
+                        costs[i][j] = -1
+        for i in range(H):
+            for j in range(W):
+                if 0 <= costs[i][j] < 3:
+                    answer[idx] = 0
+                                
+        
+    print(answer)
     return answer
