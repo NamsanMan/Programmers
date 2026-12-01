@@ -1,52 +1,38 @@
 def solution(numbers, hand):
-    answer = ""
-
-    position = {
-        "left": [3, 0],   # *
-        "right": [3, 2]   # #
-    }
-
-    mapping = {
-        "1": [0, 0], "2": [0, 1], "3": [0, 2],
-        "4": [1, 0], "5": [1, 1], "6": [1, 2],
-        "7": [2, 0], "8": [2, 1], "9": [2, 2],
-        "0": [3, 1]
-    }
-
+    answer = ''
+    phone = ['123', '456', '789', '*0#']
+    positions = []
+    hand_position = [[3, 0], [3, 2]]    # left hand 위치, right hand 위치
     for n in numbers:
-        if n == 1 or n == 4 or n == 7:
-            position["left"] = mapping[str(n)]
-            answer += "L"
-
-        elif n == 3 or n == 6 or n == 9:
-            position["right"] = mapping[str(n)]
-            answer += "R"
-
+        row = []
+        for i in range(len(phone)):
+            for j in range(len(phone[0])):
+                if str(n) == phone[i][j]:
+                    row.append(i)
+                    row.append(j)
+        positions.append(row)
+    for pos in positions:
+        if pos[1] == 0:
+            answer += 'L'
+            hand_position[0] = [pos[0], pos[1]]
+        elif pos[1] == 2:
+            answer += 'R'
+            hand_position[1] = [pos[0], pos[1]]
         else:
-            left_distance = (
-                abs(position["left"][0] - mapping[str(n)][0])
-                + abs(position["left"][1] - mapping[str(n)][1])
-            )
-
-            right_distance = (
-                abs(position["right"][0] - mapping[str(n)][0])
-                + abs(position["right"][1] - mapping[str(n)][1])
-            )
-
-            if left_distance < right_distance:
-                position["left"] = mapping[str(n)]
-                answer += "L"
-
-            elif left_distance > right_distance:
-                position["right"] = mapping[str(n)]
-                answer += "R"
-
+            left_dist = abs(hand_position[0][0] - pos[0]) + abs(hand_position[0][1] - pos[1])
+            right_dist = abs(hand_position[1][0] - pos[0]) + abs(hand_position[1][1] - pos[1])
+            if left_dist < right_dist:
+                answer += 'L'
+                hand_position[0] = [pos[0], pos[1]]
+            elif left_dist > right_dist:
+                answer += 'R'
+                hand_position[1] = [pos[0], pos[1]]
             else:
-                if hand == "left":
-                    position["left"] = mapping[str(n)]
-                    answer += "L"
+                if hand == 'left':
+                    answer += 'L'
+                    hand_position[0] = [pos[0], pos[1]]
                 else:
-                    position["right"] = mapping[str(n)]
-                    answer += "R"
-
+                    answer += 'R'
+                    hand_position[1] = [pos[0], pos[1]]
+    
     return answer
