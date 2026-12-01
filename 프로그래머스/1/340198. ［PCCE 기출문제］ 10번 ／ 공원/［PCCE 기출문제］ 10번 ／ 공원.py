@@ -1,29 +1,26 @@
 def solution(mats, park):
-    height = len(park)
-    width = len(park[0])
-
-    dp = [[0] * width for _ in range(height)]
-    max_size = 0
-
-    for i in range(height):
-        for j in range(width):
-            if park[i][j] == "-1":
-                if i == 0 or j == 0:
-                    dp[i][j] = 1
-                else:
-                    dp[i][j] = min(
-                        dp[i - 1][j],
-                        dp[i][j - 1],
-                        dp[i - 1][j - 1]
-                    ) + 1
-
-                if dp[i][j] > max_size:
-                    max_size = dp[i][j]
-
-    answer = -1
-
-    for mat in mats:
-        if mat <= max_size and mat > answer:
-            answer = mat
-
-    return answer
+    answer = 0
+    H, W = len(park), len(park[0])
+    for i in range(H):
+        for j in range(W):
+            if park[i][j] == '-1':
+                skip_flag = False
+                for mat in mats:
+                    if i + mat - 1 < H and j + mat - 1 < W:
+                        for r in range(i, i + mat):
+                            for c in range(j, j + mat):
+                                if park[r][c] != '-1':
+                                    skip_flag = True
+                                    break
+                            if skip_flag:
+                                break
+                    else:
+                        continue
+                    if skip_flag:
+                        continue
+                    answer = max(answer, mat)
+                    
+    if answer == 0:
+        return -1
+    else:
+        return answer
