@@ -1,54 +1,51 @@
 def solution(m, n, board):
     answer = 0
-    new_board = [list(row) for row in board]
-    continue_game = True
+    H, W = m, n
+    new_board = []
+    for r in range(H):
+        row = []
+        for c in range(W):
+            row.append(board[r][c])
+        new_board.append(row)
+    
+    continue_flag = True
+    while continue_flag:
+        marked = [[False] * W for _ in range(H)]
+        continue_flag = False       # 한번이라도 matching이 되면 이걸 True로 바꿔줘야됨
+        # 검사
+        for r in range(H - 1):
+            for c in range(W - 1):
+                if new_board[r][c] != -1:       # 빈 공간을 -1로 표기
+                    current = new_board[r][c]
+                    mark_flag = True
+                    for i in range(r, r + 2):
+                        for j in range(c, c + 2):
+                            if new_board[i][j] != current:
+                                mark_flag = False
+                                break
+                        if not mark_flag:
+                            break
+                    if mark_flag:
+                        continue_flag = True
+                        for i in range(r, r + 2):
+                            for j in range(c, c + 2):
+                                marked[i][j] = True
+        if continue_flag:
+            # 제거 후 new_board 갱신
+            for c in range(W):
+                column = []
+                for r in range(H - 1, -1, -1):
+                    if marked[r][c] == False and new_board[r][c] != -1:
+                        column.append(new_board[r][c])
+                while len(column) < H:
+                    column.append(-1)
+                for r in range(H - 1, -1, -1):
+                    new_board[r][c] = column[H - r - 1]
+                    
 
-    while continue_game:
-        # 매 라운드마다 표시판을 초기화
-        check_board = []
-        for i in range(m):
-            row = ["X"] * n
-            check_board.append(row)
-
-        # 지울 블록 표시
-        for y in range(m - 1):
-            for x in range(n - 1):
-                if (new_board[y][x] != ""
-                    and new_board[y][x] == new_board[y][x + 1]
-                    == new_board[y + 1][x]
-                    == new_board[y + 1][x + 1]):
-
-                    check_board[y][x] = "O"
-                    check_board[y][x + 1] = "O"
-                    check_board[y + 1][x] = "O"
-                    check_board[y + 1][x + 1] = "O"
-
-        # 표시된 블록을 한꺼번에 지우기
-        removed = 0
-        for y in range(m):
-            for x in range(n):
-                if check_board[y][x] == "O":
-                    new_board[y][x] = ""
-                    removed += 1
-
-        # 지워진 블록이 없으면 종료
-        if removed == 0:
-            continue_game = False
-            break
-
-        answer += removed
-
-        # 각 열에서 남은 블록을 모아 아래부터 채우기
-        for x in range(n):
-            blocks = []
-            for y in range(m):
-                if new_board[y][x] != "":
-                    blocks.append(new_board[y][x])
-
-            for y in range(m - 1, -1, -1):
-                if blocks:
-                    new_board[y][x] = blocks.pop()
-                else:
-                    new_board[y][x] = ""
-
+    for r in range(H):
+        for c in range(W):
+            if new_board[r][c] == -1:
+                answer += 1
+    
     return answer
