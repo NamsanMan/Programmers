@@ -1,18 +1,22 @@
 def solution(arr):
     answer = [0, 0]
-    
-    def compress(r, c, size):
-        first_number = arr[r][c]
-        for i in range(r, r + size):
-            for j in range(c, c + size):
-                if arr[i][j] != first_number:
-                    half = size // 2
-                    compress(r, c, half)
-                    compress(r, c + half, half)
-                    compress(r + half, c, half)
-                    compress(r + half, c + half, half)
-                    return
-        answer[first_number] += 1
-    
-    compress(0, 0, len(arr))
+    def compress(r, c, n):
+        compare = arr[r][c]
+        compress_flag = False
+        for i in range(r, r + n):
+            for j in range(c, c + n):
+                if compare != arr[i][j]:
+                    compress_flag = True
+                    break
+            if compress_flag == True:
+                break
+        if compress_flag == False:
+            answer[compare] += 1
+        else:
+            compress(r, c, n // 2)
+            compress(r + n // 2, c, n // 2)
+            compress(r, c + n // 2, n // 2)
+            compress(r + n // 2, c + n // 2, n // 2)
+        
+    compress(0, 0, len(arr))    
     return answer
