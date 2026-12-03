@@ -1,20 +1,25 @@
+from collections import deque
 def solution(plans):
     answer = []
     plans = sorted(plans, key = lambda x: x[1])
-    state = {}
+    schedule = []
     for i in range(len(plans)):
-        state[plans[i][0]] = [int(plans[i][1].split(":")[0]) * 60 + int(plans[i][1].split(":")[1]), int(plans[i][2])]
-    print(state)
+        row = []
+        row.append(plans[i][0])
+        row.append(int(plans[i][1].split(':')[0]) * 60 + int(plans[i][1].split(':')[1]))
+        row.append(int(plans[i][2]))
+        schedule.append(row)
     stack = []
-    for t in range(0, 24 * 60):
-        for name in state:
-            if state[name][0] == t:
-                stack.append([name, state[name][1]])
-        if stack:
-            stack[-1][1] -= 1
-            if stack[-1][-1] == 0:
+    queue = deque(schedule)
+    for t in range(24 * 60):
+        if stack and stack[-1][2] == 0:
+            answer.append(stack.pop()[0])
+        if stack and stack[-1][2] != 0:
+            stack[-1][2] -= 1
+        if queue and t == queue[0][1]:
+            if stack and stack[-1][2] == 0:
                 answer.append(stack.pop()[0])
+            stack.append(queue.popleft())
     while stack:
         answer.append(stack.pop()[0])
-    
     return answer
