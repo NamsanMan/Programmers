@@ -1,16 +1,17 @@
 def solution(numbers, target):
     answer = 0
-    
-    def dfs(index, total):
+    def dfs(idx, summation):
         nonlocal answer
-        
-        if index == len(numbers):
-            if total == target:
+        if idx == len(numbers) - 1:
+            if summation == target:
                 answer += 1
-                
-            return
+                return
+            else:
+                return
+        dfs(idx + 1, summation + numbers[idx + 1])
+        dfs(idx + 1, summation - numbers[idx + 1])
+    dfs(0, numbers[0])
+    dfs(0, -numbers[0])
         
-        dfs(index + 1, total + numbers[index])
-        dfs(index + 1, total - numbers[index])
-    dfs(0, 0)
+        
     return answer
