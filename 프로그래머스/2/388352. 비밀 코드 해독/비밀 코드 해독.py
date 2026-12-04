@@ -1,30 +1,29 @@
+from collections import deque
 def solution(n, q, ans):
     answer = 0
     candidates = []
-    current = []
-    def dfs(start):
-        if len(current) == 5:
-            candidates.append(current[:])
+    def make(arr, idx):
+        if len(arr) == 5:
+            candidates.append(arr[:])
             return
-        for i in range(start, n + 1):
-            current.append(i)
-            dfs(i + 1)
-            current.pop()
-    dfs(1)
-    
-    for check in candidates:
-        continue_flag = False
+        for i in range(idx, n):
+            arr.append(i + 1)
+            make(arr, i + 1)
+            arr.pop()
+    make([], 0)
+    for password in candidates:
+        next_flag = False
         for i in range(len(q)):
             cnt = 0
-            for j in range(len(q[i])):
-                if q[i][j] in check:
+            queue = deque(q[i])
+            while queue:
+                x = queue.popleft()
+                if x in password:
                     cnt += 1
             if cnt != ans[i]:
-                continue_flag = True
+                next_flag = True
                 break
-        if continue_flag:
+        if next_flag:
             continue
-        else:
-            answer += 1
-    
+        answer += 1
     return answer
