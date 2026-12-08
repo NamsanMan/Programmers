@@ -1,36 +1,79 @@
-def calculation(x, y, s):
-    if s == '+':
-        return x + y
-    elif s == '-':
-        return x - y
-    elif s == '*':
-        return x * y
-
 def solution(expression):
-    # 숫자와 연산자 분리 (기존 방식과 동일)
-    tokens, num = [], ''
-    for ch in expression:
-        if ch in '+-*':
-            tokens.append(int(num))
-            tokens.append(ch)
-            num = ''
+    answer = []
+    equation = []
+    row = ''
+    for i in range(len(expression)):
+        if expression[i] == '+':
+            equation.append(int(row))
+            row = ''
+            equation.append('+')
+        elif expression[i] == '-':
+            equation.append(int(row))
+            row = ''
+            equation.append('-')
+        elif expression[i] == '*':
+            equation.append(int(row))
+            row = ''
+            equation.append('*')
         else:
-            num += ch
-    tokens.append(int(num))
-
-    orders = [('*', '+', '-'), ('*', '-', '+'), ('+', '*', '-'),
-              ('+', '-', '*'), ('-', '*', '+'), ('-', '+', '*')]
-    best = 0
-    for order in orders:
-        t = tokens
-        for op in order:                        # 우선순위가 높은 연산자부터
-            stack = [t[0]]
-            for i in range(1, len(t), 2):       # t[i] = 연산자, t[i+1] = 숫자
-                if t[i] == op:
-                    stack[-1] = calculation(stack[-1], t[i + 1], op)   # 직전 결과와 바로 계산
-                else:
-                    stack.append(t[i])
-                    stack.append(t[i + 1])
-            t = stack
-        best = max(best, abs(t[0]))
-    return best
+            row += expression[i]
+    equation.append(int(row))
+    case = [['+', '-', '*'], ['+', '*', '-'], ['-', '+', '*'], ['-', '*', '+'], ['*', '-', '+'], ['*', '+', '-']]
+    for c in range(len(case)):
+        first, second, third = case[c][0], case[c][1], case[c][2]
+        
+        previous_exp = equation[:]
+        next_exp = []
+        idx = 0
+        while idx < len(previous_exp):
+            if previous_exp[idx] == first:
+                if first == '+':
+                    next_exp.append(next_exp.pop() + previous_exp[idx + 1])
+                    idx += 2
+                if first == '-':
+                    next_exp.append(next_exp.pop() - previous_exp[idx + 1])
+                    idx += 2
+                if first == '*':
+                    next_exp.append(next_exp.pop() * previous_exp[idx + 1])
+                    idx += 2
+            else:
+                next_exp.append(previous_exp[idx])
+                idx += 1
+        
+        previous_exp = next_exp[:]
+        next_exp = []
+        idx = 0
+        while idx < len(previous_exp):
+            if previous_exp[idx] == second:
+                if second == '+':
+                    next_exp.append(next_exp.pop() + previous_exp[idx + 1])
+                    idx += 2
+                if second == '-':
+                    next_exp.append(next_exp.pop() - previous_exp[idx + 1])
+                    idx += 2
+                if second == '*':
+                    next_exp.append(next_exp.pop() * previous_exp[idx + 1])
+                    idx += 2
+            else:
+                next_exp.append(previous_exp[idx])
+                idx += 1
+        
+        previous_exp = next_exp[:]
+        next_exp = []
+        idx = 0
+        while idx < len(previous_exp):
+            if previous_exp[idx] == third:
+                if third == '+':
+                    next_exp.append(next_exp.pop() + previous_exp[idx + 1])
+                    idx += 2
+                if third == '-':
+                    next_exp.append(next_exp.pop() - previous_exp[idx + 1])
+                    idx += 2
+                if third == '*':
+                    next_exp.append(next_exp.pop() * previous_exp[idx + 1])
+                    idx += 2
+            else:
+                next_exp.append(previous_exp[idx])
+                idx += 1
+        answer.append(abs(next_exp[0]))
+    return max(answer)
