@@ -1,32 +1,28 @@
 def solution(n):
     answer = 0
-    available = [[0] * n for _ in range(n)]
-
-    def dfs(row):
+    visited = [[0] * n for _ in range(n)]
+    def dfs(idx):
         nonlocal answer
-        if row == n:
+        if idx == n:
             answer += 1
             return
         for c in range(n):
-            if available[row][c] == 0:
-                # 밑줄 체크 밑 대각선 체크
-                for h in range(row, n):
-                    d = h - row
-                    available[h][c] += 1
-                    # 대각선
+            if visited[idx][c] == 0:
+                for r in range(idx, n):
+                    d = r - idx
+                    visited[r][c] += 1
                     if c + d < n:
-                        available[h][c + d] += 1
-                    if c - d >= 0:
-                        available[h][c - d] += 1
-                dfs(row + 1)
-                for h in range(row, n):
-                    d = h - row
-                    available[h][c] -= 1
-                    # 대각선
+                        visited[r][c + d] += 1
+                    if 0 <= c - d:
+                        visited[r][c - d] += 1
+                dfs(idx + 1)
+                for r in range(idx, n):
+                    d = r - idx
+                    visited[r][c] -= 1
                     if c + d < n:
-                        available[h][c + d] -= 1
-                    if c - d >= 0:
-                        available[h][c - d] -= 1
-    
+                        visited[r][c + d] -= 1
+                    if 0 <= c - d:
+                        visited[r][c - d] -= 1
+                
     dfs(0)
     return answer
