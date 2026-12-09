@@ -1,28 +1,22 @@
 def solution(files):
     answer = []
-    numbers = set("0123456789")
-    filtered_files = []
+    numbers = '0123456789'
+    q = []      # [[정렬을 위한 소문자 HEAD, 앞 0이 제거된 NUMBER, 원래 index], ...]
     for i in range(len(files)):
-        row = []
-        HEAD_row = ''
-        NUMBER_row = ''
-        flag = False
+        head = ''
+        num = ''
         for j in range(len(files[i])):
-            if files[i][j] not in numbers:
-                if flag:
-                    break
-                else:
-                    HEAD_row += files[i][j].lower()
+            if files[i][j] in numbers:
+                num = files[i][j:]
+                break
             else:
-                NUMBER_row += files[i][j]
-                flag = True
-        row.append(HEAD_row)
-        row.append(int(NUMBER_row))
-        row.append(i)
-        filtered_files.append(row)
-                
-    filtered_files.sort()
-    for row in filtered_files:
-        answer.append(files[row[2]])
-    
+                head += files[i][j]
+        for j in range(len(num)):
+            if num[j] not in numbers:
+                num = num[:j]
+                break
+        q.append([head.lower(), int(num), i])
+    q.sort(key = lambda x: (x[0], x[1], x[2]))
+    for i in range(len(q)):
+        answer.append(files[q[i][2]])
     return answer
