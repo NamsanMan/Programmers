@@ -1,46 +1,50 @@
 from collections import deque
 def is_right(s):
-    stack = []
     queue = deque()
     for i in range(len(s)):
         queue.append(s[i])
-    while queue:
-        if stack and queue[0] == ')' and stack[-1] == '(':
-            stack.pop()
-            queue.popleft()
-        else:
-            stack.append(queue.popleft())
+    stack = [queue.popleft()]
+    if stack[0] == ')':
+        return False
+    else:
+        while queue:
+            q = queue.popleft()
+            if stack and (stack[-1] == "(" and q == ')'):
+                stack.pop()
+            else:
+                stack.append(q)
     if stack:
         return False
     else:
         return True
-    
-def solution(p):    
-    def into_right(new_p):
-        if not new_p:
+
+
+def solution(p):
+    def recurrent(w):
+        if w == '':
             return ''
-        u = ''
-        v = ''
-        count_left = 0
-        count_right = 0
-        for i in range(len(new_p)):
-            if new_p[i] == '(':
-                count_left += 1
-            elif new_p[i] == ')':
-                count_right += 1
-            if count_left == count_right:
-                u = new_p[:i + 1]
-                v = new_p[i + 1:]
+        cnt_left = 0
+        cnt_right = 0
+        for i in range(len(w)):
+            if w[i] == '(':
+                cnt_left += 1
+            elif w[i] == ')':
+                cnt_right += 1
+            if (cnt_left != 0 and cnt_right != 0) and cnt_left == cnt_right:
+                u = w[:i + 1]
+                v = w[i + 1:]
                 break
         if is_right(u):
-            return u + into_right(v)
+            u = u + recurrent(v)
+            return u
         else:
-            flipped = ''
-            for ch in u[1:-1]:
-                if ch == '(':
-                    flipped += ')'
+            new = '(' + recurrent(v) + ')'
+            u = u[1:-1]
+            for c in u:
+                if c == '(':
+                    new += ')'
                 else:
-                    flipped += '('
-            return '(' + into_right(v) + ')' + flipped
+                    new += '('
+            return new
 
-    return into_right(p)
+    return recurrent(p)
