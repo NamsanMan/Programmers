@@ -1,15 +1,21 @@
+from collections import deque
 def solution(numbers):
-    answer = [0] * len(numbers)
+    answer = [-1] * len(numbers)
+    queue = deque()
     stack = []
     for i in range(len(numbers)):
-        while stack and numbers[i] > stack[-1][0]:
-            value = numbers[i]
-            index = stack[-1][1]
-            answer[index] = value
-            stack.pop()
-        stack.append([numbers[i], i])
-    while stack:
-        index = stack[-1][1]
-        answer[index] = -1
-        stack.pop()
+        queue.append([numbers[i], i])
+    while queue:
+        n, idx = queue.popleft()
+        if not stack:
+            stack.append([n, idx])
+            continue
+        while stack:
+            if n > stack[-1][0]:
+                n2, idx2 = stack.pop()
+                answer[idx2] = n
+            else:
+                break
+        stack.append([n, idx])
+        
     return answer
