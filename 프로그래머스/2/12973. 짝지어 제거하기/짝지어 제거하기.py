@@ -1,14 +1,20 @@
+from collections import deque
 def solution(s):
-    stack = []
-    
+    answer = 0
+    queue = deque()
     for i in range(len(s)):
-        stack.append(s[i])
-        
-        while len(stack) > 1 and stack[-2] == stack[-1]:
+        queue.append(s[i])
+    stack = []
+    while queue:
+        x = queue.popleft()
+        if not stack:
+            stack.append(x)
+        elif stack[-1] == x:
             stack.pop()
-            stack.pop()
-            
-    if stack == []:
-        return 1
-    else:
+        else:
+            stack.append(x)
+
+    if stack:
         return 0
+    else:
+        return 1
