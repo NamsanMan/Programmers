@@ -2,28 +2,20 @@ from collections import deque
 def solution(priorities, location):
     answer = 0
     queue = deque()
+    stack = []
     for i in range(len(priorities)):
-        row = []
-        row.append(priorities[i])
-        if i == location:
-            row.append(True)
-        else:
-            row.append(False)
-        queue.append(row)
-    
+        queue.append([priorities[i], i])
     while queue:
-        now = queue.popleft()
-        higher_exists = False
-        for next_node in queue:
-            if now[0] < next_node[0]:
-                higher_exists = True
+        prior, idx = queue.popleft()
+        flag = False
+        for i in range(len(queue)):
+            if queue[i][0] > prior:
+                queue.append([prior, idx])
+                flag = True
                 break
-        if higher_exists:
-            queue.append(now)
-        else:
-            answer += 1
-            if now[1] == True:
-                return answer
-                
+        if not flag:
+            stack.append([prior, idx])
 
-    return answer
+    for i in range(len(stack)):
+        if stack[i][1] == location:
+            return i + 1
