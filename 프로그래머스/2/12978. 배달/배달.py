@@ -1,22 +1,23 @@
 import heapq
-
 def solution(N, road, K):
     graph = [[] for _ in range(N + 1)]
-    for a, b, c in road:
-        graph[a].append((b, c))
-        graph[b].append((a, c))
-
+    for x, y, c in road:
+        graph[x].append((y, c))
+        graph[y].append((x, c))
+        
     INF = float('inf')
     dist = [INF] * (N + 1)
-    dist[1] = 0
-    pq = [(0, 1)]                        # (누적 시간, 마을)
-    while pq:
-        d, x = heapq.heappop(pq)         # 가장 시간이 짧은 마을부터
-        if d > dist[x]:
-            continue                     # 이미 더 짧은 경로로 처리된 항목
-        for y, c in graph[x]:
-            if d + c < dist[y]:          # 더 짧은 경로를 찾으면 갱신
-                dist[y] = d + c
-                heapq.heappush(pq, (dist[y], y))
+    dist[1] = 0     # 시작 노드 등록
+    heap = [(0, 1)]
+    while heap:
+        cost, node = heapq.heappop(heap)
+        if cost > dist[node]:   # cost가 해당 노드를 가는데 더 크다면 해당 길은 무시
+            continue
+        for nxt, w in graph[node]:  # 현재 node에서 다음 노드로 뻗어나감
+            new_cost = cost + w
+            if new_cost < dist[nxt]:
+                dist[nxt] = new_cost
+                heapq.heappush(heap, (new_cost, nxt))
+            
 
-    return sum(1 for i in range(1, N + 1) if dist[i] <= K)
+    return sum(1 for d in dist if d <= K)
